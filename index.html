@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLP — 50 000 ₽ в декабре</title>
+<style>
+:root{
+  --bg:#F7F9FC; --ink:#0F2B46; --muted:#5B7186; --accent:#1F6FEB; --line:#D8E1EA;
+  --alarm:#B3261E;
+  --mono:"SF Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Segoe UI","Noto Sans","DejaVu Sans",Arial,sans-serif;
+  font-size:16px;line-height:1.6}
+.wrap{max-width:1020px;margin:0 auto;padding:40px 24px 72px}
+
+header.top{border-bottom:2px solid var(--accent);padding-bottom:22px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h1{font-size:34px;line-height:1.15;margin:0 0 12px;font-weight:700;letter-spacing:-.018em}
+.lead{font-size:17px;color:var(--muted);margin:0 0 24px;max-width:64ch}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cell{background:#fff;padding:14px 16px}
+.cell .n{font-family:var(--mono);font-size:21px;font-weight:700;color:var(--accent);white-space:nowrap}
+.cell .n.dash{color:var(--muted);font-weight:400}
+.cell .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+
+section{margin:46px 0 0;break-inside:avoid;page-break-inside:avoid}
+h2{font-size:13px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+h2 .num{color:var(--accent);font-size:15px}
+h3{font-size:23px;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:15px;margin:0 0 20px;max-width:70ch}
+
+/* кто сколько */
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:20px 0 0}
+.role{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.role .top{padding:16px 20px;border-bottom:1px solid var(--line);background:#FAFCFE}
+.role .top .name{font-size:19px;font-weight:700;margin-bottom:2px}
+.role .top .who{font-size:13px;color:var(--muted)}
+.role .sum{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--accent);padding:16px 20px 0}
+.role .sum small{font-size:13px;font-weight:400;color:var(--muted);display:block;margin-top:2px;font-family:inherit}
+.role ul{list-style:none;margin:10px 0 0;padding:0 20px 18px}
+.role li{font-size:14.5px;padding:7px 0 7px 24px;position:relative;border-bottom:1px dashed var(--line)}
+.role li:last-child{border-bottom:0}
+.role li::before{content:'';position:absolute;left:0;top:14px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.role li span{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+
+/* этапы */
+.stage{border:1px solid var(--line);border-radius:10px;background:#fff;margin:16px 0 0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.stage.hot{border-color:var(--accent);border-width:2px}
+.stage .head{display:flex;align-items:baseline;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#FAFCFE;flex-wrap:wrap}
+.stage .head .d{font-family:var(--mono);font-size:13px;color:var(--accent);white-space:nowrap}
+.stage .head h4{margin:0;font-size:18px}
+.stage .head .out{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.stage .body{padding:4px 18px 14px}
+
+ul.check{list-style:none;margin:0;padding:4px 0}
+ul.check li{position:relative;padding:7px 0 7px 30px;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check input[type=checkbox]{position:absolute;left:0;top:11px;width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:0}
+ul.check .why{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.42}
+ul.check li.blocker::before{content:"стоп-точка";position:absolute;right:0;top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--alarm);border:1px solid var(--alarm);border-radius:3px;padding:1px 5px;opacity:.85}
+ul.check li.blocker{padding-right:92px}
+.who-tag{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+
+.tbl{width:100%;border-collapse:collapse;margin:16px 0 0;font-size:14.5px;background:#fff}
+.tbl caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:12.5px;padding-top:8px}
+.tbl th,.tbl td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.num{font-family:var(--mono);white-space:nowrap}
+.tbl tr.total td{background:#F2F7FE;font-weight:700}
+.tbl .drop{color:var(--alarm);font-family:var(--mono);font-size:12px}
+
+.callout{border:1px solid var(--line);background:#fff;border-radius:8px;padding:16px 20px;margin:18px 0 0}
+.callout .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--alarm);margin-bottom:5px}
+.callout.blue .k{color:var(--accent)}
+.callout p{margin:0;font-size:15px;line-height:1.55}
+.callout p+p{margin-top:8px}
+
+.fails{display:grid;gap:10px;margin-top:16px}
+.fail{background:#fff;border:1px solid var(--line);border-left:3px solid var(--alarm);border-radius:4px;padding:12px 16px}
+.fail b{display:block;font-size:15px;margin-bottom:3px}
+.fail span{font-size:14px;color:var(--muted);line-height:1.5}
+
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;font-size:12.5px;color:var(--muted);line-height:1.6}
+footer p{margin:0 0 6px}
+footer b{color:var(--ink)}
+
+@media (max-width:860px){
+  .strip{grid-template-columns:repeat(2,1fr)}
+  .roles{grid-template-columns:1fr}
+  h1{font-size:26px}
+  .stage .head .out{margin-left:0}
+}
+@media print{
+  body{background:#fff}
+  .wrap{padding:0 6mm;max-width:none}
+  section,.stage,.role,.callout,.fail{break-inside:avoid;page-break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="kicker">VLP · декабрь 2026 · 5 декабря → 31 декабря</p>
+  <h1>50 000 ₽ в первый месяц</h1>
+  <p class="lead">50 000 ₽ на троих — это шесть сайтов по 8 000 ₽ за 26 дней. Задача не Тимохи, а Киры и Луча: у него сайты, у них — руки и телефоны.</p>
+
+  <div class="strip">
+    <div class="cell"><div class="n">50 000 ₽</div><div class="l">цель на троих до 31 декабря</div></div>
+    <div class="cell"><div class="n">6</div><div class="l">сайтов по 8 000 ₽</div></div>
+    <div class="cell"><div class="n">5</div><div class="l">человек должны сказать «делаем»</div></div>
+    <div class="cell"><div class="n dash">— —</div><div class="l">звонков на одну сделку · узнать в 1-ю неделю</div></div>
+  </div>
+</header>
+
+<!-- 01 РАСКЛАД -->
+<section>
+  <h2><span class="num">01</span> Расклад на двоих</h2>
+  <h3>Кто за что держится</h3>
+  <p class="sub">Kira: звонки. Луча: проверка. Ты: сайты и свои звонки. Каждый закрывает свой участок целиком, а не «помогает».</p>
+
+  <div class="roles">
+    <div class="role">
+      <div class="top">
+        <div class="name">Кира</div>
+        <div class="who">звонит · 14:00–18:00 · 6 дней</div>
+      </div>
+      <div class="sum">≈ 25 000 ₽<small>его часть цели — 3 сайта</small></div>
+      <ul>
+        <li>150 звонков за декабрь, по 10 в день
+          <span>Из них 60 — повторные: «позже», «подумаю», не взял трубку</span></li>
+        <li>Все «ДА» — демо в тот же вечер
+          <span>Ссылку не назавтра, пока помнит разговор</span></li>
+        <li>Перезвон через 2 дня — правило, а не вежливость
+          <span>Второй звонок даёт больше, чем новый холодный номер</span></li>
+        <li>Цену называет вслух: 8 000 ₽
+          <span>Торгуют — расчёт по нише: потолки дороже, кафе чаще просят меньше</span></li>
+        <li>Ведёт клиента до «делаем» и передачи Тимохе
+          <span>Не бросает после отправки демо</span></li>
+      </ul>
+    </div>
+    <div class="role">
+      <div class="top">
+        <div class="name">Луча</div>
+        <div class="who">проверяет · 14:00–18:00 · 6 дней</div>
+      </div>
+      <div class="sum">≈ 25 000 ₽<small>его часть цели — 3 сайта</small></div>
+      <ul>
+        <li>200 компаний проверено руками за декабрь
+          <span>По 8 в день. Парсеру не верим: врёт на 60 %</span></li>
+        <li>Отдаёт Кире 65+ живых номеров
+          <span>Живой = сайта нет + телефон есть + ВК не мёртвый</span></li>
+        <li>Ниша на неделю, две максимум
+          <span>Шире — не увидишь, где ошибся</span></li>
+        <li>Держит буфер: у Киры впереди всегда ≥ 15 номеров
+          <span>Если буфер падает — сам переходит на дозаготовку, не ждёт просьбы</span></li>
+        <li>Отдельный список «есть сайт, но плохой»
+          <span>Им звонят с оффером «переделать», конверсия там выше</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>Кто</th><th>Дело</th><th>За декабрь</th><th>За что отвечает</th></tr></thead>
+    <tbody>
+      <tr><td><b>Кира</b></td><td>Звонки и повторные</td><td class="num">150 звонков</td><td>чтобы «нет» было мало, а «да» — оплачено</td></tr>
+      <tr><td><b>Луча</b></td><td>Проверка контактов</td><td class="num">200 проверено · 65 живых</td><td>чтобы Кира не звонил в мёртвые номера</td></tr>
+      <tr><td><b>Ты</b></td><td>Сайты + свои звонки</td><td class="num">6 сайтов · 40 звонков</td><td>чтобы «да» превращалось в деньги</td></tr>
+      <tr class="total"><td colspan="2">Итого</td><td class="num">6 сайтов</td><td>50 000 ₽</td></tr>
+    </tbody>
+    <caption>Ты тоже звонишь — иначе при трёх людях пул не выработается за 26 дней.</caption>
+  </table>
+</section>
+
+<!-- 02 АРИФМЕТИКА -->
+<section>
+  <h2><span class="num">02</span> Арифметика, без вранья</h2>
+  <h3>Что должно случиться, чтобы вышло 50 000 ₽</h3>
+  <p class="sub">Цифры ниже — расчёт: 6 сделок требуют примерно 60–80 живых номеров и конверсию около 10 %. Пока конверсию не измеряли — это допущение и проверяется за первую неделю.</p>
+
+  <table class="tbl">
+    <thead><tr><th>Шаг</th><th>Нужно</th><th>Есть в декабре</th><th>Запас</th></tr></thead>
+    <tbody>
+      <tr><td>Проверенных живых номеров</td><td class="num">60–80</td><td class="num">65+ от Луча + 20 сейчас</td><td class="num drop">на грани</td></tr>
+      <tr><td>Дозвонов и разговоров</td><td class="num">≈ 40</td><td class="num">из 190 звонков</td><td class="num">есть</td></tr>
+      <tr><td>«Скиньте демо»</td><td class="num">≈ 15</td><td class="num">—</td><td class="num">неизвестно</td></tr>
+      <tr><td>Сайтов продано</td><td class="num">6</td><td class="num">6 = цель</td><td class="num drop">без права на ошибку</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="k">Главный риск плана</div>
+    <p>Девяти готовых номеров не хватает, а от 60 до 80 живых нужно к 31 декабря. То есть <b>работа Луча — не фон, а узкое место.</b> Если он проверит меньше — цель упадёт автоматически, независимо от того, как хорошо Кира звонит.</p>
+  </div>
+</section>
+
+<!-- 03 НЕДЕЛИ -->
+<section>
+  <h2><span class="num">03</span> Декабрь по неделям</h2>
+  <h3>Четыре отрезка до 31-го</h3>
+  <p class="sub">Считай по деньгам, а не по звонкам: сайт — вставленный в конвейер Тимохи, а не «пообещали».</p>
+
+  <div class="stage hot">
+    <div class="head"><span class="d">НЕДЕЛЯ 1 · 7–13.12</span><h4>Замер и первые сделки</h4><span class="out">закрыто: ≥ 1 сайт</span></div>
+    <div class="body"><ul class="check">
+      <li class="blocker"><span class="who-tag">Луча</span><input type="checkbox"> 48 кафе проверено → 16 живых Кире
+        <span class="why">Каждого проверять руками в Яндексе, не по 2ГИС. Это первая порция, с которой Кире есть чем работать.</span></li>
+      <li class="blocker"><span class="who-tag">Кира</span><input type="checkbox"> 60 звонков за неделю, включая три потолочника и клининг
+        <span class="why">Первые три номера уже есть: Глянец, Потолков, Эко-Ди. Демо у нас под потолки готово.</span></li>
+      <li><span class="who-tag">Кира</span><input type="checkbox"> Первые «ДА» довести до «делаем» и передать Тимохе
+        <span class="why">Не просто скинуть ссылку и ждать. Спросить «посмотрели?», назначить срок и цену.</span></li>
+      <li><span class="who-tag">Вы оба</span><input type="checkbox"> Пятница 11.12: отчёт с тремя числами Тимохе
+        <span class="why">Живых из 48 · дозвонов из живых · «скиньте демо». По ним пересчитаем весь оставшийся декабрь.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="stage hot">
+    <div class="head"><span class="d">НЕДЕЛЯ 2 · 14–20.12</span><h4>Главный рывок</h4><span class="out">закрыто: 2–3 сайта, всего 3–4</span></div>
+    <div class="body"><ul class="check">
+      <li class="blocker"><span class="who-tag">Кира</span><input type="checkbox"> 70 звонков, из них половина — повторные
+        <span class="why">Все, кто сказал «позже» и «подумаю» на первой неделе. Это половина денег, если не забыть про них.</span></li>
+      <li class="blocker"><span class="who-tag">Луча</span><input type="checkbox"> 50 проверено по цветам и барбершопу
+        <span class="why">Демо на обе ниши уже опубликованы: flowers-demo, barbershop-demo. Ссылку можно давать сразу.</span></li>
+      <li><span class="who-tag">Луча</span><input type="checkbox"> Список «есть сайт, но плохой» — 10 компаний
+        <span class="why">Им звонок идёт с другим оффером: «переделать». Часто готовы платить быстрее, чем те, у кого сайта нет вовсе.</span></li>
+      <li><span class="who-tag">Вы оба</span><input type="checkbox"> Сдать один сайт и выставить счёт в тот же день
+        <span class="why">Деньги приходят после оплаты, а не после «готово». Это первая половина цели.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="d">НЕДЕЛЯ 3 · 21–27.12</span><h4>дожать, не останавливаться</h4><span class="out">закрыто: 1–2 сайта, всего 4–6</span></div>
+    <div class="body"><ul class="check">
+      <li><span class="who-tag">Кира</span><input type="checkbox"> 40 звонков, окно сжимается до 14:00–16:00
+        <span class="why">К праздникам люди заняты, но салоны и кафе как раз в сезон работают. Пропускать нельзя.</span></li>
+      <li class="blocker"><span class="who-tag">Кира</span><input type="checkbox"> Дожать всех, кто сказал «после праздников»
+        <span class="why">26–27 декабря — это уже «после праздников». Перезвон в эти даты, а не в феврале.</span></li>
+      <li><span class="who-tag">Луча</span><input type="checkbox"> 40 проверено по автомойкам и мебели
+        <span class="why">stezhok и furniture-demo — демо готовы, звонок не ждёт Тимоху.</span></li>
+      <li><span class="who-tag">Вы оба</span><input type="checkbox"> Отчитаться Тимохе, что не оплачено
+        <span class="why">Сделанный, но не оплаченный сайт — ноль денег. Назвать сумму долга.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="d">НЕДЕЛЯ 4 · 28–31.12</span><h4>Закрыть декабрь</h4><span class="out">закрыто: всё, что можно</span></div>
+    <div class="body"><ul class="check">
+      <li><span class="who-tag">Кира</span><input type="checkbox"> 10 звонков 29–30 декабря
+        <span class="why">1 января никто не берёт трубку. Это факт, а не лень.</span></li>
+      <li class="blocker"><input type="checkbox"> Получить все оплаты до 31-го
+        <span class="why">Если клиент «оплатит в январе» — это январские деньги, не декабрьские. Назвать честно.</span></li>
+      <li><span class="who-tag">Вы оба</span><input type="checkbox"> Свести итог: сколько сделано и сколько ₽
+        <span class="why">Числом, а не «старались». 50 000 или сколько?</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 04. ЧЕГО НЕ ДЕЛАТЬ -->
+<section>
+  <h2><span class="num">04</span> Чего не делать Кире и Лучу</h2>
+  <h3>Режим «делай своё, не трогай чужое»</h3>
+  <table class="tbl">
+    <thead><tr><th>Соблазн</th><th>Почему нельзя</th></tr></thead>
+    <tbody>
+      <tr><td>Кире искать контакты самому</td><td>Это работа Луча. Двойная работа — это не скорость, это тираж ошибок.</td></tr>
+      <tr><td>Лучу «позвонить, если время есть»</td><td>У Луча нет навыка звонка. Его звонок с высокой вероятностью сожжёт номер, по которому через день позвонил бы Кира.</td></tr>
+      <tr><td>Обоим писать в ВК-личку</td><td>41 сообщение, 0 ответов. Лучше потратить это время на 10 звонков.</td></tr>
+      <tr><td>Кире «доделать сайт самому»</td><td>У него телефон, не ноутбук. Это не «скоро», это «никогда». </td></tr>
+      <tr><td>Лучу брать 5 ниш за неделю</td><td>Не поймёшь, где ошибся. Одна ниша — один чёткий output.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 05 ВТОРАЯ ЗАДАЧА -->
+<section>
+  <h2><span class="num">05</span> Вторая смена</h2>
+  <h3>После 18:00 — то, что приносит деньги завтра</h3>
+  <p class="sub">Основная работа — звонки и проверка. Но если после 18:00 ничего нет, декабрь заканчивается один раз и навсегда.</p>
+
+  <table class="tbl">
+    <thead><tr><th>Кто</th><th>Что</th><th>Зачем</th></tr></thead>
+    <tbody>
+      <tr><td><b>Кира</b></td><td>2–3 вечера в неделю: вспомнить всех, кто уже говорил с ним раз, и перезвонить</td><td>Повторные звонки стоят ноль и дают в раза больше, чем новые</td></tr>
+      <tr><td><b>Кира</b></td><td>Написать клиенту Тимохи «нужна вторая страница / работы обновить?»</td><td>Существующий клиент платит быстрее. Это продажа с закрытой дверью</td></tr>
+      <tr><td><b>Луча</b></td><td>Обновлять общую таблицу номеров — чтобы Кира не звонил по мёртвым</td><td>Один звонок в мёртвый номер = минус 5 минут и минус настроение</td></tr>
+      <tr><td><b>Луча</b></td><td>Спрашивать знакомых и маму о том, кого они знают из малого бизнеса</td><td>Это «сайт знакомому» — самый короткий путь к первым деньгам</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 06 ЧТО ЛОМАЕТСЯ -->
+<section>
+  <h2><span class="num">06</span> Что ломается</h2>
+  <h3>Отказы и запасной ход</h3>
+  <div class="fails">
+    <div class="fail"><b>Кира набрал 70, «делаем» нет</b><span>Проблема в оффере или цене, не в количестве. Пять разговоров дословно — и найти общее слово, на котором он уходит.</span></div>
+    <div class="fail"><b>Луча проверил 48, живых 8</b><span>Плохая ниша, не Луча. Следующая неделя на другой. Не тратить время на доказательство, что кафе плохое.</span></div>
+    <div class="fail"><b>К середине декабря закрыто 1 сайт</b><span>Цель уже 42 000 сдвигается вниз. Это честно. Никому не обещать 50 000, если по числам не выходит.</span></div>
+    <div class="fail"><b>Все торгуются до 5 000</b><span>Держим 5 000 и добираем объёмом. 10 сайтов по 5 000 — тоже 50 000. Не упираться в 8 000.</span></div>
+    <div class="fail"><b>Один из них пропал</b><span>Второй закрывает его участок сам, ты подстраховываешь. Цель не падает за счёт одного человека.</span></div>
+  </div>
+</section>
+
+<!-- 07 ИТОГ -->
+<section>
+  <h2><span class="num">07</span> Как понять 31 декабря, что вышло</h2>
+  <h3>Три числа на стол</h3>
+  <div class="callout blue">
+    <div class="k">Без них декабрь — просто месяц</div>
+    <p><b>1.</b> Сколько проверенных живых номеров нашли за месяц (цель 65+).<br>
+    <b>2.</b> Сколько звонков и сколько из них «скиньте демо».<br>
+    <b>3.</b> Сколько сайтов и сколько рублей пришло на счёт.</p>
+    <p>Плюс одна строка: <b>«X номеров на одну сделку»</b>. Это единственное число, которое сделает январский план правдой, а не пожеланием.</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>Составлено 05.12.2026.</b> Расчёт: 6 сайтов × 8 000 ₽ = 48 000 ₽, плюс 2 000 ₽ на бонус — округлено до 50 000.</p>
+  <p><b>Проверено:</b> номера для первых звонков — из проверенных файлов (потолки 3 из 8, клининг 6 из 18, салоны 11 не перепроверены). Демо потолков и клининга открываются.</p>
+  <p><b>Не проверено:</b> конверсия звонка в сделку (0 звонков к моменту составления); держит ли рынок 8 000 ₽; сколько проверок в день реально делает Луча с телефона. Эти три числа могут сорвать цель — и это будет видно к 11 декабря, а не 31-го.</p>
+  <p>Галочки не сохраняются — отмечай ручкой при печати.</p>
+</footer>
+
+</div>
+</body>
+</html>
